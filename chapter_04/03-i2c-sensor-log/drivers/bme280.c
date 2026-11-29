@@ -16,10 +16,14 @@
 #define BME280_REG_CALIB_2    0xE1
 #define BME280_REG_CALIB_2_LEN 7
 #define BME280_REG_CTRL_HUM  0xF2
+#define BME280_REG_STATUS    0xF3
 #define BME280_REG_CTRL_MEAS 0xF4
 #define BME280_REG_CONFIG    0xF5
 #define BME280_REG_DATA       0xF7
-#define BME280_REG_DATA_LEN    8
+
+#define BME280_STATUS_MEASURING  0x08u
+#define BME280_START_POLLS       5u
+#define BME280_MEASURE_POLLS     500u
 
 static bme280_status_t bme280_write_config_registers(bme280_t *dev)
 {
@@ -41,9 +45,10 @@ static bme280_status_t bme280_write_config_registers(bme280_t *dev)
         return BME280_ERROR_BUS;
     }
 
-    uint8_t ctrl_meas = (uint8_t)((dev->config.temperature_oversampling << 5)
-                                 | (dev->config.pressure_oversampling << 2)
-                                 | dev->config.mode);
+    uint8_t ctrl_meas =
+        (uint8_t)((dev->config.temperature_oversampling << 5) |
+                  (dev->config.pressure_oversampling << 2) |
+                  dev->config.mode);
 
     if (i2c_write_reg(dev->i2c, dev->address, BME280_REG_CTRL_MEAS,
                       ctrl_meas) != I2C_OK)
@@ -213,6 +218,7 @@ static uint32_t compensate_pressure(const bme280_calibration_t *c,
     return (uint32_t)p;
 }
 
+#if !BME280_ACCEPT_BMP280
 static uint32_t compensate_humidity(const bme280_calibration_t *c,
                                     int32_t adc_H, int32_t t_fine)
 {
@@ -229,6 +235,48 @@ static uint32_t compensate_humidity(const bme280_calibration_t *c,
     v_x1 = (v_x1 > 419430400) ? 419430400 : v_x1;
 
     return (uint32_t)(v_x1 >> 12);
+}
+#endif
+
+/*
+ * In forced mode the sensor measures once and only then updates the data
+ * registers. The measuring bit of the status register is polled until the
+ * conversion has finished. The first loop gives the bit a few polls to rise,
+ * so that a check made right after the trigger is not mistaken for a
+ * finished measurement.
+ */
+static bme280_status_t bme280_wait_measurement(bme280_t *dev)
+{
+    uint8_t status = 0;
+    uint32_t polls = 0;
+
+    do
+    {
+        if (i2c_read_regs(dev->i2c, dev->address, BME280_REG_STATUS,
+                          &status, 1) != I2C_OK)
+        {
+            return BME280_ERROR_BUS;
+        }
+    } while (((status & BME280_STATUS_MEASURING) == 0) &&
+             (++polls < BME280_START_POLLS));
+
+    polls = 0;
+
+    while ((status & BME280_STATUS_MEASURING) != 0)
+    {
+        if (++polls > BME280_MEASURE_POLLS)
+        {
+            return BME280_ERROR_BUS;
+        }
+
+        if (i2c_read_regs(dev->i2c, dev->address, BME280_REG_STATUS,
+                          &status, 1) != I2C_OK)
+        {
+            return BME280_ERROR_BUS;
+        }
+    }
+
+    return BME280_OK;
 }
 
 bme280_status_t bme280_read(bme280_t *dev, bme280_reading_t *reading)
@@ -254,12 +302,19 @@ bme280_status_t bme280_read(bme280_t *dev, bme280_reading_t *reading)
         {
             return BME280_ERROR_BUS;
         }
+
+        bme280_status_t status = bme280_wait_measurement(dev);
+
+        if (status != BME280_OK)
+        {
+            return status;
+        }
     }
 
-    uint8_t raw[BME280_REG_DATA_LEN];
+    uint8_t raw[8];
 
-    if (i2c_read_regs(dev->i2c, dev->address, BME280_REG_DATA, raw,
-                      BME280_REG_DATA_LEN) != I2C_OK)
+    if (i2c_read_regs(dev->i2c, dev->address, BME280_REG_DATA, raw, 8)
+        != I2C_OK)
     {
         return BME280_ERROR_BUS;
     }

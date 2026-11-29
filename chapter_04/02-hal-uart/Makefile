@@ -1,4 +1,4 @@
-TARGET := 04-hal-uart
+TARGET := 02-hal-uart
 
 CC      := arm-none-eabi-gcc
 OBJCOPY := arm-none-eabi-objcopy
@@ -35,7 +35,6 @@ LDFLAGS := \
     -nostartfiles \
     --specs=nano.specs \
     --specs=nosys.specs \
-    -u _printf_float \
     -Wl,--gc-sections \
     -Wl,-Map=$(BUILD_DIR)/$(TARGET).map
 

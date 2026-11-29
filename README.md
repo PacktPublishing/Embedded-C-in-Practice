@@ -34,7 +34,7 @@ For example:
 ```text
 Embedded-C-In-Practice/
 ├── README.md
-├── requirements.md
+├── REQUIREMENTS.md
 │
 ├── chapter_03/
 │   ├── README.md
@@ -52,6 +52,22 @@ Each project contains the source code and build files required to reproduce the 
 The development environment and dependencies used throughout the book are documented in [`REQUIREMENTS.md`](REQUIREMENTS.md).
 
 The projects use a minimal bare-metal development environment and intentionally avoid vendor HALs when direct hardware access better supports the concepts covered in the book.
+
+## Building and Running a Project
+
+Every project builds and flashes in the same way. From the project folder, for example `chapter_04/03-i2c-sensor-log`:
+
+```bash
+make          # build the firmware into the build/ folder
+make flash    # program the board through the on-board ST-LINK
+make clean    # remove the build/ folder
+```
+
+`make flash` uses `STM32_Programmer_CLI` over SWD, so the board must be connected through its USB port and STM32CubeProgrammer must be installed (see [`REQUIREMENTS.md`](REQUIREMENTS.md)). The board resets and starts running the new firmware as soon as programming completes.
+
+Projects that print messages send them through USART2, which the NUCLEO-F401RE connects to the ST-LINK virtual COM port. Open that port with any serial terminal at 115200 baud, 8 data bits, no parity, 1 stop bit. The port usually appears as `/dev/ttyACM0` on Linux, `/dev/tty.usbmodem*` on macOS, and a `COM` port on Windows.
+
+Any additional hardware a project needs, such as a sensor and its wiring, is described in the README of its chapter.
 
 ## Repository Structure
 
