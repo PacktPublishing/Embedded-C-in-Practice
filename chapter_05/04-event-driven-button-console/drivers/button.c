@@ -6,7 +6,7 @@
 #define BUTTON_PORT         GPIO_C
 #define BUTTON_PIN          13
 #define BUTTON_ACTIVE_LOW   1
-#define BUTTON_IRQ_PRIORITY 5U
+#define BUTTON_IRQ_PRIORITY EVENT_IRQ_PRIORITY
 
 void button_init(void)
 {

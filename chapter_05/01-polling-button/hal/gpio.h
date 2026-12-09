@@ -20,15 +20,15 @@ typedef enum
 
 typedef enum
 {
-    GPIO_PUSH_PULL,
-    GPIO_OPEN_DRAIN
+    GPIO_PUSH_PULL = 0,
+    GPIO_OPEN_DRAIN = 1
 } gpio_output_type_t;
 
 typedef enum
 {
-    GPIO_PULL_NONE,
-    GPIO_PULL_UP,
-    GPIO_PULL_DOWN
+    GPIO_PULL_NONE = 0,
+    GPIO_PULL_UP = 1,
+    GPIO_PULL_DOWN = 2
 } gpio_pull_t;
 
 typedef struct

@@ -39,7 +39,6 @@ void button_enable_interrupt(void)
 bool button_consume_press(void)
 {
     bool pressed = false;
-    uint32_t primask = __get_PRIMASK();
 
     __disable_irq();
 
@@ -49,7 +48,7 @@ bool button_consume_press(void)
         pressed = true;
     }
 
-    __set_PRIMASK(primask);
+    __enable_irq();
 
     return pressed;
 }

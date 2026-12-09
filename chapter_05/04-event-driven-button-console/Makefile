@@ -37,7 +37,6 @@ LDFLAGS := \
     -nostartfiles \
     --specs=nano.specs \
     --specs=nosys.specs \
-    -u _printf_float \
     -Wl,--gc-sections \
     -Wl,-Map=$(BUILD_DIR)/$(TARGET).map
 

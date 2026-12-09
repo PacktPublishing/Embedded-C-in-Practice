@@ -3,13 +3,12 @@
 #include <string.h>
 
 #define LOG_UART           UART_2
-#define LOG_UART_BAUDRATE  115200
 
 void log_init(void)
 {
     static const uart_config_t log_config =
     {
-        .baudrate = LOG_UART_BAUDRATE,
+        .baudrate = 115200,
         .parity = UART_PARITY_NONE
     };
 
