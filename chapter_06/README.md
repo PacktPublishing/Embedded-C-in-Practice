@@ -8,7 +8,7 @@ This chapter replaces every delay that measures time with hardware that counts i
 The starting point is the event-driven system from Chapter 5, without `delay_seconds()`. A system timer, split between `hal/systick.c` and `drivers/system_timer.c`, counts milliseconds, and the loop asks whether enough time has passed instead of waiting. The button and the console now answer on the next pass of the loop, while the temperature is still reported every second. Build with `-DSYSTEM_TIMER_START_MS=0xFFFFD8F0u` to start the tick 10 seconds before it wraps around.
 
 ### `02-one-shot-debounce`
-The button gets a debounce that does not wait. `hal/timer.c` adds the general-purpose timers, and every edge restarts a one-shot TIM4, so the press is published only once the contact has stayed quiet for 20 ms. One press, one toggle.
+The button gets a debounce that does not wait. `hal/timer.c` adds the general-purpose timers, and every falling edge restarts a one-shot TIM4, so the press is published only once the contact has stayed quiet for 20 ms. One press, one toggle.
 
 ### `03-software-timers`
 The timestamp pattern moves into `app/soft_timer.c`, and two software timers share the same tick: the temperature report every second, and a status line every five seconds that also counts how many times the main loop ran.

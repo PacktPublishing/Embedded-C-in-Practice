@@ -7,6 +7,7 @@
 #include "app/events.h"
 
 #define EVENT_QUEUE_SIZE 16u
+#define EVENT_IRQ_PRIORITY 5U
 
 typedef struct
 {

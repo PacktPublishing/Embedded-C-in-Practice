@@ -5,7 +5,7 @@
 #include "event_queue.h"
 
 #define CONSOLE_UART            UART_2
-#define CONSOLE_IRQ_PRIORITY    5U
+#define CONSOLE_IRQ_PRIORITY    EVENT_IRQ_PRIORITY
 
 void console_init(void)
 {

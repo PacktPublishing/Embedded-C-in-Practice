@@ -83,7 +83,15 @@ int main(void)
         }
     }
 
-    bme280_configure(&sensor, &sensor_config);
+    if (bme280_configure(&sensor, &sensor_config) != BME280_OK)
+    {
+        log_print(LOG_ERROR, "sensor configuration failed");
+        led_set(true);
+
+        while (1)
+        {
+        }
+    }
 
     log_print(LOG_INFO, "ready: sleeping between events, 0-9 fan, s/e temperature");
 

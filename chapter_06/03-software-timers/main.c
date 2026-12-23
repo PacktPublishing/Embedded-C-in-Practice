@@ -72,7 +72,15 @@ int main(void)
     log_print(LOG_INFO, "sensor initialized");
     log_print(LOG_INFO, "type 's' to start, 'e' to stop");
 
-    bme280_configure(&sensor, &sensor_config);
+    if (bme280_configure(&sensor, &sensor_config) != BME280_OK)
+    {
+        log_print(LOG_ERROR, "sensor configuration failed");
+        led_set(true);
+
+        while (1)
+        {
+        }
+    }
 
     uint32_t start = system_timer_get_ms();
     uint32_t loop_passes = 0u;

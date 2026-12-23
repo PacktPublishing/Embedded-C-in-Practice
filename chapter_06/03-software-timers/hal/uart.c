@@ -4,9 +4,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#define UART_AF 7
+#define USART1_ALTERNATE_FUNCTION 7
+#define USART2_ALTERNATE_FUNCTION 7
 #define UART_TIMEOUT_GUARD 1000000
-#define APB1_CLOCK_HZ 16000000
+#define APB1_CLOCK_HZ 16000000U
+#define APB2_CLOCK_HZ 16000000U
 
 typedef struct
 {
@@ -48,18 +50,41 @@ static USART_TypeDef *get_instance(uart_instance_t instance)
     }
 }
 
+static uint32_t get_pclk_hz(uart_instance_t instance)
+{
+    switch (instance)
+    {
+        case UART_1:
+            return APB2_CLOCK_HZ;
+
+        case UART_2:
+            return APB1_CLOCK_HZ;
+
+        default:
+            return 0;
+    }
+}
+
 static void configure_pins(uart_instance_t instance)
 {
     switch (instance)
     {
         case UART_1:
-            gpio_configure_alternate(GPIO_A, 9, UART_AF, GPIO_PUSH_PULL);
-            gpio_configure_alternate(GPIO_A, 10, UART_AF, GPIO_PUSH_PULL);
+            gpio_configure_alternate(GPIO_A, 9,
+                                     USART1_ALTERNATE_FUNCTION,
+                                     GPIO_PUSH_PULL);
+            gpio_configure_alternate(GPIO_A, 10,
+                                     USART1_ALTERNATE_FUNCTION,
+                                     GPIO_PUSH_PULL);
             break;
 
         case UART_2:
-            gpio_configure_alternate(GPIO_A, 2, UART_AF, GPIO_PUSH_PULL);
-            gpio_configure_alternate(GPIO_A, 3, UART_AF, GPIO_PUSH_PULL);
+            gpio_configure_alternate(GPIO_A, 2,
+                                     USART2_ALTERNATE_FUNCTION,
+                                     GPIO_PUSH_PULL);
+            gpio_configure_alternate(GPIO_A, 3,
+                                     USART2_ALTERNATE_FUNCTION,
+                                     GPIO_PUSH_PULL);
             break;
 
         default:
@@ -87,7 +112,7 @@ static void uart_enable_clock(uart_instance_t instance)
 uart_status_t uart_init(uart_instance_t instance,
                         const uart_config_t *config)
 {
-    if (config == NULL)
+    if ((config == NULL) || (config->baudrate == 0))
     {
         return UART_ERROR_INVALID_ARG;
     }
@@ -111,14 +136,15 @@ uart_status_t uart_init(uart_instance_t instance,
     configure_pins(instance);
     uart_enable_clock(instance);
 
-    uint32_t brr = (APB1_CLOCK_HZ + (config->baudrate / 2)) / config->baudrate;
+    uint32_t pclk_hz = get_pclk_hz(instance);
+    uint32_t brr = (pclk_hz + (config->baudrate / 2)) / config->baudrate;
     peripheral->BRR = brr;
 
     uint32_t cr1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 
     if (config->parity != UART_PARITY_NONE)
     {
-        cr1 |= USART_CR1_PCE;
+        cr1 |= USART_CR1_M | USART_CR1_PCE;
 
         if (config->parity == UART_PARITY_ODD)
         {

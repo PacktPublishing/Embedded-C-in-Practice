@@ -112,6 +112,7 @@ timer_status_t timer_init(timer_instance_t instance,
     }
 
     if ((config->tick_hz == 0u) || (config->tick_hz > TIMER_CLOCK_HZ) ||
+        ((TIMER_CLOCK_HZ % config->tick_hz) != 0u) ||
         ((TIMER_CLOCK_HZ / config->tick_hz) > 0x10000u) ||
         (config->period_ticks < 2u) ||
         (config->period_ticks > get_max_period(instance)))

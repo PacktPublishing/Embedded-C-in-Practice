@@ -6,7 +6,7 @@
 #define SOIL_ADC ADC_1
 #define SOIL_CHANNEL 1u
 #define SOIL_SAMPLE_PERIOD_MS 2000u
-#define SOIL_IRQ_PRIORITY 5
+#define SOIL_IRQ_PRIORITY EVENT_IRQ_PRIORITY
 
 void soil_moisture_init(void)
 {

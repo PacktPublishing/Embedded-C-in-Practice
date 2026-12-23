@@ -1,5 +1,5 @@
-#ifndef GPIO_H
-#define GPIO_H
+#ifndef HAL_GPIO_H
+#define HAL_GPIO_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -40,10 +40,13 @@ typedef struct
 
 void gpio_configure(gpio_port_t port, uint8_t pin,
                     const gpio_config_t *config);
+
 void gpio_configure_alternate(gpio_port_t port, uint8_t pin,
                               uint8_t function, gpio_output_type_t type);
 void gpio_configure_analog(gpio_port_t port, uint8_t pin);
+
 void gpio_write_pin(gpio_port_t port, uint8_t pin, bool level);
+
 bool gpio_read_pin(gpio_port_t port, uint8_t pin);
 
-#endif // GPIO_H
+#endif // HAL_GPIO_H
